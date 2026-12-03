@@ -137,6 +137,37 @@ document.querySelectorAll('.garden-product-media').forEach((media) => {
   card.addEventListener('focusout', deactivate);
 });
 
+const cultureFilterButtons = [...document.querySelectorAll('[data-culture-filter]')];
+const agricultureProductCards = [...document.querySelectorAll('.agri-product-card[data-culture]')];
+const agricultureFilterStatus = document.querySelector('.agri-filter-status');
+
+if (cultureFilterButtons.length && agricultureProductCards.length) {
+  cultureFilterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedCulture = button.dataset.cultureFilter;
+      let visibleCount = 0;
+
+      cultureFilterButtons.forEach((option) => {
+        const isSelected = option === button;
+        option.classList.toggle('is-selected', isSelected);
+        option.setAttribute('aria-pressed', String(isSelected));
+      });
+
+      agricultureProductCards.forEach((card) => {
+        const isVisible = selectedCulture === 'all' || card.dataset.culture === selectedCulture;
+        card.hidden = !isVisible;
+        if (isVisible) visibleCount += 1;
+      });
+
+      if (agricultureFilterStatus) {
+        agricultureFilterStatus.textContent = selectedCulture === 'all'
+          ? `Показаны все направления — ${visibleCount} продуктов`
+          : `Найдено: ${visibleCount} ${visibleCount === 1 ? 'продукт' : 'продуктов'}`;
+      }
+    });
+  });
+}
+
 document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
   event.preventDefault();
   document.querySelector('#form-success')?.classList.add('visible');

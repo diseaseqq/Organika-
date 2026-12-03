@@ -558,3 +558,16 @@
 @media(max-width:1240px){.garden-benefits{margin:0 7.3%}}
 @media(max-width:800px){.garden-benefits{padding:58px 0 62px}.garden-benefits-heading{align-items:flex-start;flex-direction:column;gap:14px}.garden-benefits-heading>p{max-width:520px}.garden-benefits-grid{gap:12px}.garden-benefit-card{padding:22px 18px;min-height:230px}.garden-benefit-card h3{font-size:17px}.garden-benefit-card p{font-size:13px}}
 @media(max-width:600px){.garden-benefits{margin:0 21px;padding:48px 0 52px}.garden-benefits-heading{margin-bottom:21px}.garden-benefits-heading h2{font-size:34px}.garden-benefits-grid{grid-template-columns:1fr}.garden-benefit-card{min-height:0;padding:21px 20px}.garden-benefit-card h3{margin-top:15px}.garden-benefit-card p{max-width:440px}}
+
+/* Interactive culture picker for the agricultural catalog */
+.agri-culture-picker{margin:28px 0 24px;padding:22px 24px 18px;background:#f3f5ed;border:1px solid #e6eadf}
+.agri-culture-picker>p{margin:0 0 14px;color:#344433;font:700 16px/1.4 var(--font)}
+.agri-culture-options{display:flex;flex-wrap:wrap;gap:9px}
+.agri-culture-option{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 15px;border:1px solid #dfe5d6;border-radius:999px;background:#fff;color:#40523b;font:600 13px/1.2 var(--font);cursor:pointer;transition:background-color .28s ease,color .28s ease,border-color .28s ease,transform .28s ease}
+.agri-culture-option:hover{border-color:#82965f;background:#e8eedc;transform:translateY(-1px)}
+.agri-culture-option.is-selected{border-color:#31583a;background:#31583a;color:#fff}
+.agri-culture-option:focus-visible{outline:3px solid #a9c66c;outline-offset:3px}
+.agri-culture-option span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:999px;background:#ffffff2b;font-size:10px}
+.agri-filter-status{margin-top:12px;color:#71806a;font-size:12px;line-height:1.5}
+.agri-product-card[hidden]{display:none!important}
+@media(max-width:600px){.agri-culture-picker{margin:22px 0 18px;padding:18px 15px 15px}.agri-culture-picker>p{font-size:15px}.agri-culture-options{gap:7px}.agri-culture-option{min-height:40px;padding:8px 12px;font-size:12px}}
