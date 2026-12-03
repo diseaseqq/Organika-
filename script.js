@@ -1,0 +1,106 @@
+const slides = [...document.querySelectorAll('.slide')];
+const dots = [...document.querySelectorAll('.slider-dots button')];
+let activeSlide = 0;
+let autoplay;
+let scrollFrame = 0;
+let previousScrollBehavior = '';
+
+function smoothScrollTo(target) {
+  const root = document.documentElement;
+  if (scrollFrame) {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+    root.style.scrollBehavior = previousScrollBehavior;
+  }
+
+  previousScrollBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  const startY = window.scrollY;
+  const topPadding = Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+  const targetY = Math.max(0, target.getBoundingClientRect().top + startY - topPadding);
+  const distance = targetY - startY;
+  const duration = 1100;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    window.scrollTo(0, startY + distance * eased);
+
+    if (progress < 1) {
+      scrollFrame = requestAnimationFrame(animate);
+    } else {
+      scrollFrame = 0;
+      root.style.scrollBehavior = previousScrollBehavior;
+    }
+  }
+
+  scrollFrame = requestAnimationFrame(animate);
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const hash = link.getAttribute('href');
+    if (hash.length < 2) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) return;
+    event.preventDefault();
+    history.pushState(null, '', hash);
+    smoothScrollTo(target);
+  });
+});
+
+function showSlide(index) {
+  activeSlide = (index + slides.length) % slides.length;
+  slides.forEach((slide, i) => slide.classList.toggle('active', i === activeSlide));
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === activeSlide));
+}
+
+function startAutoplay() {
+  clearInterval(autoplay);
+  autoplay = setInterval(() => showSlide(activeSlide + 1), 6500);
+}
+
+document.querySelector('#prev-slide')?.addEventListener('click', () => {
+  showSlide(activeSlide - 1);
+  startAutoplay();
+});
+
+document.querySelector('#next-slide')?.addEventListener('click', () => {
+  showSlide(activeSlide + 1);
+  startAutoplay();
+});
+
+dots.forEach((dot) => dot.addEventListener('click', () => {
+  showSlide(Number(dot.dataset.go));
+  startAutoplay();
+}));
+
+if (slides.length) startAutoplay();
+
+const menuToggle = document.querySelector('#menu-toggle');
+const nav = document.querySelector('#main-nav');
+if (menuToggle && nav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }));
+}
+
+document.querySelectorAll('.nav-dropdown-trigger').forEach((button) => {
+  button.addEventListener('click', () => {
+    const dropdown = button.closest('.nav-dropdown');
+    const isOpen = dropdown.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(isOpen));
+  });
+});
+
+document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.querySelector('#form-success')?.classList.add('visible');
+  event.currentTarget.reset();
+});
