@@ -99,6 +99,44 @@ document.querySelectorAll('.nav-dropdown-trigger').forEach((button) => {
   });
 });
 
+document.querySelectorAll('.garden-product-media').forEach((media) => {
+  const card = media.closest('.garden-product-card');
+  const alternate = media.querySelectorAll('img')[1];
+  if (!card || !alternate) return;
+
+  let ready;
+  const loadAlternate = () => {
+    if (!ready) {
+      ready = new Promise((resolve) => {
+        if (alternate.naturalWidth > 0) return resolve();
+        alternate.addEventListener('load', resolve, { once: true });
+        alternate.addEventListener('error', resolve, { once: true });
+        alternate.loading = 'eager';
+        if (alternate.naturalWidth > 0) resolve();
+      }).then(() => {
+        if (alternate.naturalWidth && typeof alternate.decode === 'function') {
+          return alternate.decode().catch(() => {});
+        }
+      });
+    }
+    return ready;
+  };
+
+  const isActive = () => card.matches(':hover') || card.contains(document.activeElement);
+  const activate = async () => {
+    await loadAlternate();
+    if (isActive()) card.classList.add('is-hovering');
+  };
+  const deactivate = () => requestAnimationFrame(() => {
+    if (!isActive()) card.classList.remove('is-hovering');
+  });
+
+  card.addEventListener('pointerenter', activate);
+  card.addEventListener('pointerleave', deactivate);
+  card.addEventListener('focusin', activate);
+  card.addEventListener('focusout', deactivate);
+});
+
 document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
   event.preventDefault();
   document.querySelector('#form-success')?.classList.add('visible');

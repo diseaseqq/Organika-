@@ -456,10 +456,60 @@
 }
 
 /* Larger complete product photos in the agricultural catalog */
-.agri-product-card .page-card-media{height:370px;padding:12px;overflow:hidden}
-.agri-product-card .page-card-media img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;padding:0;object-fit:contain;object-position:center}
+.agri-product-card .page-card-media{height:auto;min-height:0;padding:12px;overflow:visible;align-items:start}
+.agri-product-card .page-card-media img{display:block;width:100%;height:auto;max-width:100%;max-height:none;padding:0;object-fit:initial;object-position:center;mix-blend-mode:multiply}
 @media(max-width:680px){
   .agri-product-card{display:flex;flex-direction:column;min-height:0}
-  .agri-product-card .page-card-media{height:350px;min-height:0;padding:10px}
+  .agri-product-card .page-card-media{height:auto;min-height:0;padding:8px;overflow:visible}
   .agri-product-card .page-card-copy{padding:18px}
+}
+
+/* Equal image frames align the canisters while contain keeps every full photo visible */
+.agri-product-card .page-card-media{height:430px;padding:12px;overflow:hidden;place-items:center}
+.agri-product-card .page-card-media img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+@media(max-width:680px){
+  .agri-product-card .page-card-media{height:370px;min-height:0;padding:10px}
+}
+/* Enlarge every agricultural canister, with slight per-photo calibration to keep their silhouettes even */
+.agri-product-card .page-card-media{height:470px;overflow:visible}
+.agri-product-card .page-card-media img{transform:scale(1.04);transform-origin:center center}
+.agri-products-grid>.agri-product-card:nth-child(1) .page-card-media img{transform:scale(1.08)}
+.agri-products-grid>.agri-product-card:nth-child(2) .page-card-media{background:#f2f4ee}
+.agri-products-grid>.agri-product-card:nth-child(2) .page-card-media img{transform:scale(1);filter:brightness(1.3) contrast(1.2);mix-blend-mode:multiply}
+@media(max-width:680px){
+  .agri-product-card .page-card-media{height:430px}
+  .agri-product-card .page-card-media img{transform:scale(1.02)}
+  .agri-products-grid>.agri-product-card:nth-child(1) .page-card-media img{transform:scale(1.06)}
+  .agri-products-grid>.agri-product-card:nth-child(2) .page-card-media img{transform:scale(1);filter:brightness(1.3) contrast(1.2);mix-blend-mode:multiply}
+}
+
+/* Garden catalog cards use the full reference product artwork without cropping */
+.garden-products-grid{gap:22px;align-items:stretch}
+.garden-product-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #e4e9df}
+.garden-product-media{position:relative;height:400px;padding:12px;background:#f2f4ee;display:grid;place-items:center;overflow:hidden}
+.garden-product-media img{position:absolute;inset:12px;display:block;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;object-position:center;transition:opacity .9s ease-in-out}
+.garden-product-media img:first-child{z-index:2}
+.garden-product-media img:nth-child(2){z-index:1;opacity:0}
+.garden-product-card.is-hovering .garden-product-media img:first-child{opacity:0}
+.garden-product-card.is-hovering .garden-product-media img:nth-child(2){z-index:3;opacity:1}
+.garden-product-copy{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px}
+.garden-product-copy h3{font:700 19px/1.35 var(--font);margin:0 0 8px;color:#2d382e}
+.garden-product-copy p{font-size:14px;line-height:1.6;color:#687365;margin:0 0 15px}
+.garden-product-copy .page-link{margin-top:auto}
+@media(max-width:800px){.garden-product-media{height:380px}}
+@media(max-width:680px){
+  .garden-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .garden-product-media{height:330px;padding:8px}
+  .garden-product-copy{padding:15px}
+  .garden-product-copy h3{font-size:16px}
+  .garden-product-copy p{font-size:13px}
+}
+@media(max-width:430px){
+  .garden-products-grid{grid-template-columns:1fr}
+  .garden-product-card{display:grid;grid-template-columns:44% 1fr;min-height:180px}
+  .garden-product-media{height:100%;min-height:210px;padding:6px}
+  .garden-product-copy{align-self:center;padding:15px}
+  .garden-product-copy h3{font-size:16px}
+  .garden-product-copy p{font-size:13px}
+  .garden-product-copy .page-link{font-size:13px;gap:6px}
 }
