@@ -168,6 +168,22 @@ if (cultureFilterButtons.length && agricultureProductCards.length) {
   });
 }
 
+const homeRevealElements = [...document.querySelectorAll('#home .home-reveal')];
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (homeRevealElements.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('home-reveal-ready');
+  const homeRevealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
+
+  homeRevealElements.forEach((element) => homeRevealObserver.observe(element));
+}
+
 document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
   event.preventDefault();
   document.querySelector('#form-success')?.classList.add('visible');
