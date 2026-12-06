@@ -169,9 +169,8 @@ if (cultureFilterButtons.length && agricultureProductCards.length) {
 }
 
 const homeRevealElements = [...document.querySelectorAll('#home .home-reveal')];
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (homeRevealElements.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+if (homeRevealElements.length && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('home-reveal-ready');
   const homeRevealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
