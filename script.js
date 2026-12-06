@@ -180,27 +180,13 @@ if (homeRevealElements.length && 'IntersectionObserver' in window) {
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
 
-  homeRevealElements.forEach((element) => homeRevealObserver.observe(element));
-
-  let homeScrollFrame = 0;
-  const updateHomeScrollMotion = () => {
-    const viewportCenter = window.innerHeight / 2;
-    homeRevealElements.forEach((element) => {
-      const rect = element.getBoundingClientRect();
-      const elementCenter = rect.top + rect.height / 2;
-      const drift = Math.max(-34, Math.min(34, (viewportCenter - elementCenter) * 0.065));
-      element.style.setProperty('--home-scroll-drift', `${drift.toFixed(1)}px`);
-    });
-    homeScrollFrame = 0;
-  };
-  const scheduleHomeScrollMotion = () => {
-    if (homeScrollFrame) return;
-    homeScrollFrame = requestAnimationFrame(updateHomeScrollMotion);
-  };
-
-  window.addEventListener('scroll', scheduleHomeScrollMotion, { passive: true });
-  window.addEventListener('resize', scheduleHomeScrollMotion);
-  scheduleHomeScrollMotion();
+  homeRevealElements.forEach((element) => {
+    const revealSiblings = [...element.parentElement.children]
+      .filter((sibling) => sibling.classList.contains('home-reveal'));
+    const revealOrder = revealSiblings.indexOf(element);
+    element.style.setProperty('--home-reveal-delay', `${Math.min(revealOrder * 90, 270)}ms`);
+    homeRevealObserver.observe(element);
+  });
 }
 
 document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
