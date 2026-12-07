@@ -1,9 +1,87 @@
-const slides = [...document.querySelectorAll('.slide')];
-const dots = [...document.querySelectorAll('.slider-dots button')];
+const slides = [...document.querySelectorAll('.hero-slider .slide')];
+const dots = [...document.querySelectorAll('.hero-slider .slider-dots button')];
 let activeSlide = 0;
 let autoplay;
 let scrollFrame = 0;
 let previousScrollBehavior = '';
+
+document.querySelectorAll('[data-about-slider]').forEach((slider) => {
+  const photoSlides = [...slider.querySelectorAll('.about-photo-slide')];
+  const photoDots = [...slider.querySelectorAll('.about-photo-dots button')];
+  let photoIndex = 0;
+  let photoTimer;
+
+  const showPhoto = (index) => {
+    photoIndex = (index + photoSlides.length) % photoSlides.length;
+    photoSlides.forEach((slide, i) => slide.classList.toggle('active', i === photoIndex));
+    photoDots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === photoIndex);
+      dot.setAttribute('aria-pressed', String(i === photoIndex));
+    });
+  };
+  const startPhotoTimer = () => {
+    clearInterval(photoTimer);
+    photoTimer = setInterval(() => showPhoto(photoIndex + 1), 5500);
+  };
+
+  slider.querySelector('.about-photo-prev')?.addEventListener('click', () => { showPhoto(photoIndex - 1); startPhotoTimer(); });
+  slider.querySelector('.about-photo-next')?.addEventListener('click', () => { showPhoto(photoIndex + 1); startPhotoTimer(); });
+  photoDots.forEach((dot, i) => dot.addEventListener('click', () => { showPhoto(i); startPhotoTimer(); }));
+  slider.addEventListener('mouseenter', () => clearInterval(photoTimer));
+  slider.addEventListener('mouseleave', startPhotoTimer);
+  slider.addEventListener('focusin', () => clearInterval(photoTimer));
+  slider.addEventListener('focusout', startPhotoTimer);
+  startPhotoTimer();
+});
+
+document.querySelectorAll('[data-certificate-slider]').forEach((slider) => {
+  const certificateSlides = [...slider.querySelectorAll('.certificate-slide')];
+  const counter = slider.querySelector('.certificate-count');
+  let certificateIndex = 0;
+  let certificateTimer;
+
+  const showCertificate = (index) => {
+    const previousIndex = certificateIndex;
+    certificateIndex = (index + certificateSlides.length) % certificateSlides.length;
+    if (certificateIndex === previousIndex) return;
+    const outgoing = certificateSlides[previousIndex];
+    const incoming = certificateSlides[certificateIndex];
+    [outgoing, incoming].forEach((slide) => slide.getAnimations().forEach((animation) => animation.cancel()));
+    incoming.style.visibility = 'visible';
+    incoming.style.zIndex = '2';
+    outgoing.style.visibility = 'visible';
+    outgoing.style.zIndex = '1';
+    certificateSlides.forEach((slide, i) => slide.classList.toggle('is-active', i === certificateIndex));
+    if (counter) counter.textContent = `${String(certificateIndex + 1).padStart(2, '0')} / ${String(certificateSlides.length).padStart(2, '0')}`;
+
+    if (typeof incoming.animate === 'function') {
+      const timing = { duration: 1200, easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'both' };
+      const fadeIn = incoming.animate([{ opacity: 0, transform: 'scale(1.015)' }, { opacity: 1, transform: 'scale(1)' }], timing);
+      const fadeOut = outgoing.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.015)' }], timing);
+      fadeIn.onfinish = () => fadeIn.cancel();
+      fadeOut.onfinish = () => {
+        outgoing.style.visibility = 'hidden';
+        outgoing.style.zIndex = '1';
+        fadeOut.cancel();
+      };
+    } else {
+      outgoing.style.visibility = '';
+      incoming.style.visibility = '';
+    }
+  };
+  const startCertificateTimer = () => {
+    clearInterval(certificateTimer);
+    certificateTimer = setInterval(() => showCertificate(certificateIndex + 1), 6000);
+  };
+
+  slider.querySelector('.certificate-prev')?.addEventListener('click', () => { showCertificate(certificateIndex - 1); startCertificateTimer(); });
+  slider.querySelector('.certificate-next')?.addEventListener('click', () => { showCertificate(certificateIndex + 1); startCertificateTimer(); });
+  slider.addEventListener('mouseenter', () => clearInterval(certificateTimer));
+  slider.addEventListener('mouseleave', startCertificateTimer);
+  slider.addEventListener('focusin', () => clearInterval(certificateTimer));
+  slider.addEventListener('focusout', startCertificateTimer);
+  startCertificateTimer();
+});
 
 function smoothScrollTo(target) {
   const root = document.documentElement;
@@ -178,17 +256,16 @@ if (homeRevealElements.length && 'IntersectionObserver' in window) {
       entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
+  }, { threshold: 0.06, rootMargin: '0px 0px -12% 0px' });
 
   homeRevealElements.forEach((element) => {
-    const revealSiblings = [...element.parentElement.children]
+    const group = [...element.parentElement.children]
       .filter((sibling) => sibling.classList.contains('home-reveal'));
-    const revealOrder = revealSiblings.indexOf(element);
-    element.style.setProperty('--home-reveal-delay', `${Math.min(revealOrder * 90, 270)}ms`);
+    const order = Math.max(0, group.indexOf(element));
+    element.style.setProperty('--home-reveal-delay', `${Math.min(order * 85, 255)}ms`);
     homeRevealObserver.observe(element);
   });
 }
-
 document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
   event.preventDefault();
   document.querySelector('#form-success')?.classList.add('visible');
